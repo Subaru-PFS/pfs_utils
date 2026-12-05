@@ -203,15 +203,18 @@ def convert_out_position(x, y, inr, c, cent, time, za):
 
         # telescope to designed PFI
         logging.info("Telescope to PFI")
+        # Remove the global shift measured from raster scan
         x = x - DCoeff.tel_x_offset
         y = y - DCoeff.tel_y_offset
-        # Add extra distortion after aligning to the rotation center
+        # Add extra distortion measured from raster scan, after removing the global offset.
+        # After aligning to the rotation center
         dx, dy = c.extra_distortion(za, inr, x, y)
         logging.info("Extra displacement : dx= %s, dy=%s", dx[:11], dy[:11])
-        x = x -dx
-        y = y -dy
+        x = x + dx
+        y = y + dy
         logging.info("After: x= %s, y=%s", x[:11], y[:11])
 
+        # Rotate to PFI frame.
         logging.info("Rotating to PFI...")
         xx, yy = rotation(x, y, -1*inr, rot_off=-1*DCoeff.inr_pfi)
         xx = xx - DCoeff.pfi_x_offset
@@ -238,6 +241,7 @@ def convert_out_position(x, y, inr, c, cent, time, za):
     elif c.mode == 'mcs_pfi':
 
         # extra distortion (2025.09)
+        # To remove displacement of the fiducial fibers at lower elevation
         logging.info("Correct extra distortion @ tel")
         logging.info("Before: x= %s, y=%s", x[:11], y[:11])
 
@@ -247,6 +251,8 @@ def convert_out_position(x, y, inr, c, cent, time, za):
         y = y +dy
         logging.info("After: x= %s, y=%s", x[:11], y[:11])
 
+        # extra distortion (2026.11)
+        # To get calculated fiducial fiber position closer to the registerred position at zenith.
         dx2, dy2 = c.extra_distortion2(x, y)
         logging.info("Extra displacement 2 : dx= %s, dy=%s", dx2[:11], dy2[:11])
         x = dx2

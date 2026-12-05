@@ -108,8 +108,11 @@ pfi_diffscale = 0.999232042
 # Shift was (x, y ) = (0, +0.02) mm on the telescope plane
 # Rotation was +15 arcsec
 # Here, the measured value is written with the same sign.
-# Another +0.01 deg was observed and added with the opposite sign
-inr_tel_offset = 0.124 + 15/3600. -0.01 # deg (0.08 + 0.03 + 0.01 + 0.005 -0.001) 
+# After testing with offset it turned out that the sign is wrong.
+# In addition, 
+# another +0.01 deg rotation and 
+# (0, 0.012) mm shift on telescope plane were observed and added with the opposite sign
+inr_tel_offset = 0.124 + 15./3600. -0.01 # deg (0.08 + 0.03 + 0.01 + 0.005 -0.001) 
 # This is applied on PFI plane (before tel->pfi rotation)
 tel_x_offset = -0.006 + 0.0  # + 0.006  mm
 ## change sign +0.02 -> -0.02
@@ -681,58 +684,8 @@ class Coeff:
 
         # Coefficient of the distortion pattern as 7-order polynomial.
         # Here, displacement between EL=30 and EL=90 is used
-        """
-        coeffs_matrix_x = np.array([[-1.53332504e-03,  1.87195111e-06, -9.59107515e-07,  
-                                      2.99981468e-09,  4.34173422e-11, -1.49198635e-13, 
-                                     -4.08290446e-16,  1.98415549e-18],
-                                    [-8.35762339e-07, -4.51524547e-06, -2.73775737e-09,  
-                                     3.01443762e-10,  1.41692906e-13, -9.19664869e-15, 
-                                     -1.41000668e-18,  6.78322773e-20],
-                                    [ 1.80925126e-06,  6.53134312e-09, -1.00816077e-10,
-                                      -1.43740979e-12,  3.48446504e-15,  8.07751242e-17, 
-                                      -6.05498342e-20, -1.20587878e-21],
-                                    [-1.92510731e-09,  2.81632820e-10,  1.01502886e-12, 
-                                     -3.52367155e-14, -4.12496204e-17,  8.97168070e-19,  
-                                     4.24768757e-22,  1.28126210e-24],
-                                    [-7.73303476e-11, -4.06749273e-13,  5.06847509e-15, 
-                                      1.01530257e-16, -1.74936889e-19, -6.57101617e-21,  
-                                      2.76317135e-24,  1.05344607e-25],
-                                    [ 6.96300649e-14, -8.67404065e-15, -5.03422328e-17, 
-                                      1.05719973e-18,  1.75756622e-21, -4.17688593e-24, 
-                                     -1.09474287e-26, -8.81087009e-28],
-                                    [ 8.02314547e-16,  6.47612384e-18, -3.33466301e-20, 
-                                     -1.81488233e-21,  1.77059324e-24,  1.26271329e-25, 
-                                     -3.92235788e-29, -2.00732438e-30],
-                                    [-3.19923337e-19,  7.66340884e-20,  6.04269663e-22,
-                                     -5.25942848e-24, -1.82428226e-26, -6.76067546e-28, 
-                                      6.66859805e-32,  2.95072421e-32]])
-        coeffs_matrix_y = np.array([[ 2.74843321e-02, -2.16570791e-05, -3.05692321e-06,  
-                                      2.79338930e-09,  2.49037454e-11, -1.25940602e-13, 
-                                     -1.02770332e-16,  1.75220122e-18],
-                                    [ 1.19823754e-05,  4.71948079e-06, -4.13433588e-10, 
-                                     -4.64359857e-10,  4.85588520e-14,  1.58078146e-14, 
-                                     -1.41687626e-18, -1.69386768e-19],
-                                    [-2.87402674e-07,  1.44254534e-09,  1.13611197e-10, 
-                                      1.73943153e-13, -7.08965213e-15, -7.52479777e-18, 
-                                      9.64284434e-20,  1.00260919e-22],
-                                    [ 1.92564840e-09, -4.80805373e-10, -3.20761305e-13, 
-                                      6.64711501e-14,  2.43498434e-17, -2.72958713e-18, 
-                                     -4.35529539e-22,  3.19793350e-23],
-                                    [-5.80443860e-12,  3.96324889e-14, -9.98684317e-15, 
-                                     -1.21242678e-17,  6.90953936e-19,  2.30047721e-22, 
-                                     -1.11034811e-23, -6.20480046e-27],
-                                    [-8.33355355e-14,  1.67088407e-14,  1.01034343e-17,
-                                     -2.87942590e-18, -5.82397262e-22,  1.26944642e-22,  
-                                      9.52585668e-27, -1.53732835e-27],
-                                    [-6.67016149e-17, -1.31026630e-18,  2.03882104e-19,  
-                                      2.15744921e-22, -1.45769866e-23, -1.01649099e-26,  
-                                      2.87520023e-28,  5.13675740e-31],
-                                    [ 1.10152714e-18, -1.89963928e-19, -5.00246861e-23,  
-                                      3.90342107e-23, -6.28164074e-27, -1.86871216e-27,  
-                                      1.80603387e-31,  2.51597632e-32]])
-        """
-        # 2026.11 3-order
-        # mcs-pfi
+        # 2026.11 3-order seems enough.
+        # mcs_pfi
         if self.mode=="mcs_pfi":
             # The scale of displacement, by setting 0 at EL=90, and ~1 at EL=30
             # simply scale to 1 at EL=30, and 0 at EL=90
@@ -745,6 +698,7 @@ class Coeff:
                                         [-8.05798910e-06, -1.07550270e-06,  4.51475408e-10,  3.30567983e-11],
                                         [ 7.68609659e-07,  3.38944109e-10, -2.62787293e-11,  2.96756877e-14],
                                         [ 4.58774771e-10,  3.59087047e-11, -2.55778118e-14, -7.74530315e-16]])
+        # sky_pfi
         elif self.mode=="sky_pfi":
             factor_el = 1
             coeffs_matrix_x = np.array([[ 3.66432772e-03,  1.04030663e-04,  1.96502811e-07, -3.44806760e-09],
@@ -768,18 +722,18 @@ class Coeff:
         extra_distortion_x = extra_distortion_x*factor_el*factor
         extra_distortion_y = extra_distortion_y*factor_el*factor
 
+
         if self.mode=="mcs_pfi":
             # residual: slope
             coeffs2_matrix_x, coeffs2_matrix_y = self.extra_slope_coeff(za)
             extra_distortion2_x = np.polynomial.polynomial.polyval2d(x, y, coeffs2_matrix_x)
             extra_distortion2_y = np.polynomial.polynomial.polyval2d(x, y, coeffs2_matrix_y)
 
+            # slope doesn't seem to need as of 2026 Nov:
             extra_distortion_x = extra_distortion_x - extra_distortion2_x*0
             extra_distortion_y = extra_distortion_y - extra_distortion2_y*0
 
             # Median of shift
-            #c_shiftx = np.array([1.08352478e-08,  4.05903700e-08, -6.32151149e-05, 1.76593801e-03, 0.])
-            #c_shifty = np.array([4.39128406e-07, -5.35996061e-05,  1.58049961e-03,  2.12912506e-03, 0.])
             c_shiftx = np.array([3.79884335e-06, -2.30644058e-03, 3.41109380e-02])
             c_shifty = np.array([-0.0004211, 0.02007317 , -0.00750677])
         
@@ -821,23 +775,11 @@ class Coeff:
     def extra_distortion2(self, x, y):
 
         # scale
-        # Run 29
-        #xx = 1/(1-0.00608983)*xx
-        #yy = 1/(1-0.00608983)*yy
-        # run 30
-        #xx = 1/(1-0.00301728)*xx
-        #yy = 1/(1-0.00301728)*yy
         # run 31
         xx =  1/(1-0.00315038)*x
         yy =  1/(1-0.00315038)*y
 
         # shift
-        # run29
-        #shift_x = 0.17190563066305858
-        #shift_y = 0.3397077105457979
-        # run30
-        #shift_x = 0.1699793392746214
-        #shift_y = 0.33858631984335896
         # run 31
         shift_x = 0.21422365842705426 
         shift_y = -0.007146058350361273
@@ -846,16 +788,7 @@ class Coeff:
         yy = yy - shift_y
 
 
-        # Run 29
-        #ccx = np.array([[ 1.34321958e-02,  2.74748113e-04],
-        #                [2.90607798e-05, -8.84795008e-07]])
-        #ccy = np.array([[-2.13790430e-02,  3.88996805e-05], 
-        #                [-1.75474249e-04,  5.59109530e-07]])
-        # Run 30
-        #ccx = np.array([[-6.46513780e-03,  2.50022716e-04],
-        #                [ -1.08844035e-04, -6.97649878e-07]])
-        #ccy = np.array([[-2.06829074e-01,  9.65974374e-05],
-        #                [ -5.17399220e-05,  1.15709514e-06]])
+        # pattern
         # Run 31
         ccx = np.array([[-1.23770584e-02,  4.66226183e-04], 
                         [-6.53781314e-05, -1.06531710e-06]])
