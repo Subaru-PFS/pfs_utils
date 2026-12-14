@@ -20,6 +20,7 @@ except ImportError:
 from astroplan import Observer
 
 from . import Subaru_POPT2_PFS
+from . import coordinates
 
 """
 Distortion Coefficients
@@ -75,9 +76,8 @@ agcent = 241.314 #241.292  # mm
 # AG centre position and rotation (measured in Nov 2021) -- update as of Sep 2026
 # dy[mm] dx[mm] dt[deg] for each camera in PFI coordinates
 
-agcent_off = [[ 0.015,  0.540, 0.2066320], [-0.155,  0.179, 0.391505],
-              [-0.357, -0.305, 0.2755336], [ 0.305, -0.219, 0.416894],
-              [ 0.237, -0.082, 0.0318001], [ 0.269,  0.178, 0.276977]]
+# Use the value coordinates.py
+agcent_off = np.vstack((coordinates._DXDP, coordinates._DYDP, coordinates._DTDP)).T
 
 
 # PFI InR offset from the telescope telescope
