@@ -19,7 +19,7 @@ def fixPfsConfig(pfsConfig: PfsConfig) -> None:
     pfsConfig : `pfs.datamodel.PfsConfig`
         The PfsConfig object to fix. The object is modified in place.
     """
-    if pfsConfig.visit in range(144587, 146086):
+    if pfsConfig.visit in range(144587, 147650):
         fixRun29(pfsConfig)
     elif pfsConfig.visit in range(155994, 156000):
         fixRun31(pfsConfig)
