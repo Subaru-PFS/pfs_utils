@@ -5,7 +5,7 @@ import zlib
 
 import numpy as np
 
-from pfs.datamodel.pfsConfig import PfsConfig, FiberStatus
+from pfs.datamodel.pfsConfig import PfsConfig, FiberStatus, TargetType
 
 
 __all__ = ("fixPfsConfig",)
@@ -19,8 +19,10 @@ def fixPfsConfig(pfsConfig: PfsConfig) -> None:
     pfsConfig : `pfs.datamodel.PfsConfig`
         The PfsConfig object to fix. The object is modified in place.
     """
-    if pfsConfig.visit in range(144587, 145150):
+    if pfsConfig.visit in range(144587, 146086):
         fixRun29(pfsConfig)
+    elif pfsConfig.visit in range(155994, 156000):
+        fixRun31(pfsConfig)
     elif pfsConfig.visit in {
         148840, 148841, 148842, 148843, 148844, 148845, 148846, 148847,
         148848, 148864, 148865, 148866, 148867, 148868, 148869, 148870,
@@ -43,6 +45,9 @@ def fixRun29(pfsConfig: PfsConfig) -> None:
         2349 2350 2351 2352 2353 2354 2355 2356 2357 2358 2359 2360 2361 2362
         2363 2364 (D1-1-4 group)
 
+    The following SSP GA visits have FLUXSTDs with proposalId='S26A-OT02':
+        145937 145938 146081 146082 146084 146085
+
     Parameters
     ----------
     pfsConfig : `pfs.datamodel.PfsConfig`
@@ -57,6 +62,26 @@ def fixRun29(pfsConfig: PfsConfig) -> None:
     ]
     select = np.isin(pfsConfig.fiberId, fiberId)
     pfsConfig.fiberStatus[select] = FiberStatus.BLOCKED
+
+    if pfsConfig.visit in {145937, 145938, 146081, 146082, 146084, 146085}:
+        select = (pfsConfig.targetType == TargetType.FLUXSTD)
+        pfsConfig.proposalId[select] = 'N/A'
+
+
+def fixRun31(pfsConfig: PfsConfig) -> None:
+    """Fix pfsConfig for run 30.
+
+    The following SSP CO visits have SCIENCE targets with old proposalId (S25B-OT02):
+        155994 155995 155998 155999
+
+    Parameters
+    ----------
+    pfsConfig : `pfs.datamodel.PfsConfig`
+        The PfsConfig object to fix. The object is modified in place.
+    """
+    if pfsConfig.visit in {155994, 155995, 155998, 155999}:
+        select = (pfsConfig.targetType == TargetType.SCIENCE)
+        pfsConfig.proposalId[select] = 'S26B-OT02'
 
 
 def fixBrokenCobras(pfsConfig: PfsConfig) -> None:
