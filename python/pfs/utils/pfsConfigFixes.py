@@ -5,7 +5,7 @@ import zlib
 
 import numpy as np
 
-from pfs.datamodel.pfsConfig import PfsConfig, FiberStatus
+from pfs.datamodel.pfsConfig import PfsConfig, FiberStatus, TargetType
 
 
 __all__ = ("fixPfsConfig",)
@@ -19,8 +19,14 @@ def fixPfsConfig(pfsConfig: PfsConfig) -> None:
     pfsConfig : `pfs.datamodel.PfsConfig`
         The PfsConfig object to fix. The object is modified in place.
     """
-    if pfsConfig.visit in range(144587, 145150):
+    if pfsConfig.visit in range(142103, 144251):
+        fixRun28(pfsConfig)
+    elif pfsConfig.visit in range(144587, 147650):
         fixRun29(pfsConfig)
+    elif pfsConfig.visit in range(150514, 150786):
+        fixRun30(pfsConfig)
+    elif pfsConfig.visit in range(153346, 156430):
+        fixRun31(pfsConfig)
     elif pfsConfig.visit in {
         148840, 148841, 148842, 148843, 148844, 148845, 148846, 148847,
         148848, 148864, 148865, 148866, 148867, 148868, 148869, 148870,
@@ -30,6 +36,74 @@ def fixPfsConfig(pfsConfig: PfsConfig) -> None:
     }:
         fixNight20260903(pfsConfig)
     fixBrokenCobras(pfsConfig)
+
+
+def fixRun28(pfsConfig: PfsConfig) -> None:
+    """Fix pfsConfig for run 28.
+
+    Problem 1:
+    FLUXSTDs duplicated with the observatory filler targets have proposalId='S25A-000QF'.
+    This has to be fixed to 'N/A'. catId should be left unchanged to keep consistency with objId:
+    objId of FLUXSTD is from Gaia, while that of S25A-000QF is from PS1.
+
+    Problem 2:
+    SSP GA visits have FLUXSTDs with proposalId='S26A-OT02'.
+
+    Parameters
+    ----------
+    pfsConfig : `pfs.datamodel.PfsConfig`
+        The PfsConfig object to fix. The object is modified in place.
+    """
+    targetVisits1 = {
+        142103, 142104, 142106, 142107, 142109, 142110, 142112, 142113, 142115,
+        142116, 142118, 142119, 142124, 142125, 142103, 142104, 142106, 142107,
+        142109, 142110, 142112, 142113, 142115, 142116, 142118, 142119, 142124,
+        142127, 142128, 142131, 142132, 142134, 142135, 142137, 142138, 142140,
+        142141, 142143, 142144, 142146, 142147, 142149, 142150, 142152, 142153,
+        142155, 142156, 142279, 142280, 142282, 142283, 142285, 142286, 142288,
+        142289, 142291, 142292, 142294, 142295, 142297, 142298, 142300, 142301,
+        142303, 142304, 142306, 142307, 142309, 142310, 142312, 142313, 142315,
+        142316, 142318, 142319, 142321, 142322, 142324, 142325, 142327, 142328,
+        142412, 142413, 142415, 142416, 142418, 142419, 142421, 142422, 142424,
+        142425, 142427, 142428, 142430, 142431, 142433, 142434, 142436, 142437,
+        142438, 142440, 142441, 142443, 142444, 142446, 142447, 142449, 142450,
+        142452, 142453, 142455, 142456, 142565, 142566, 142568, 142569, 142571,
+        142572, 142574, 142575, 142577, 142578, 142580, 142581, 142583, 142584,
+        142585, 142586, 142591, 142592, 142594, 142595, 142597, 142598, 142600,
+        142601, 142603, 142604, 142606, 142607, 142609, 142610, 142612, 142613,
+        142615, 142616, 142739, 142740, 142741, 142742, 142744, 142745, 142746,
+        142747, 142749, 142750, 142751, 142752, 142754, 142755, 142756, 142757,
+        142759, 142760, 142764, 142765, 142780, 142781, 142783, 142784, 142785,
+        142786, 142788, 142789, 142790, 142791, 142793, 142794, 142799, 142800,
+        142801, 142802, 142804, 142805, 142806, 142807, 142809, 142810, 142918,
+        142919, 142921, 142922, 142924, 142925, 142927, 142928, 142930, 142931,
+        142933, 142934, 142936, 142937, 142939, 142940, 143055, 143056, 143058,
+        143059, 143061, 143062, 143063, 143064, 143066, 143067, 143069, 143070,
+        143072, 143073, 143075, 143076, 143077, 143078, 143352, 143353, 143354,
+        143355, 143357, 143358, 143359, 143360, 143362, 143363, 143364, 143365,
+        143367, 143368, 143369, 143948, 143949, 143951, 143952, 143954, 143955,
+        143957, 143958, 143960, 143961, 143963, 143964, 143966, 143967, 144094,
+        144095, 144097, 144098, 144100, 144101, 144103, 144104, 144107, 144108,
+        144110, 144111, 144113, 144114, 144116, 144231, 144232, 144234, 144235,
+        144237, 144238, 144240, 144241, 144243, 144244, 144246, 144247, 144249,
+        144250,
+    }
+    targetVisits2 = {
+        143607, 143608, 143610, 143611, 143613, 143614, 143616, 143617, 143619,
+        143620, 143622, 143623, 143625, 143626, 143629, 143630, 143632, 143633,
+        143635, 143636, 143638, 143639, 143641, 143642, 143930, 143931, 143933,
+        143934, 143936, 143937, 143939, 143940, 143942, 143943, 143945, 143946,
+        144073, 144074, 144076, 144077, 144079, 144080, 144082, 144083, 144085,
+        144086, 144088, 144089, 144091, 144092, 144210, 144211, 144213, 144214,
+        144216, 144217, 144219, 144220, 144222, 144223, 144225, 144226, 144228,
+        144229,
+    }
+    if pfsConfig.visit in targetVisits1:
+        select = (pfsConfig.targetType == TargetType.FLUXSTD) & (pfsConfig.proposalId == 'S25A-000QF')
+        pfsConfig.proposalId[select] = 'N/A'
+    if pfsConfig.visit in targetVisits2:
+        select = (pfsConfig.targetType == TargetType.FLUXSTD)
+        pfsConfig.proposalId[select] = 'N/A'
 
 
 def fixRun29(pfsConfig: PfsConfig) -> None:
@@ -42,6 +116,9 @@ def fixRun29(pfsConfig: PfsConfig) -> None:
     SM4, fiberId= 2337 2338 2339 2340 2341 2342 2343 2344 2345 2346 2347 2348
         2349 2350 2351 2352 2353 2354 2355 2356 2357 2358 2359 2360 2361 2362
         2363 2364 (D1-1-4 group)
+
+    The following SSP GA visits have FLUXSTDs with proposalId='S26A-OT02':
+        145937 145938 146081 146082 146084 146085
 
     Parameters
     ----------
@@ -57,6 +134,73 @@ def fixRun29(pfsConfig: PfsConfig) -> None:
     ]
     select = np.isin(pfsConfig.fiberId, fiberId)
     pfsConfig.fiberStatus[select] = FiberStatus.BLOCKED
+    if pfsConfig.visit in {145937, 145938, 146081, 146082, 146084, 146085}:
+        select = (pfsConfig.targetType == TargetType.FLUXSTD)
+        pfsConfig.proposalId[select] = 'N/A'
+
+
+def fixRun30(pfsConfig: PfsConfig) -> None:
+    """Fix pfsConfig for run 30.
+
+    FLUXSTDs in the SSP-GA visits have proposalId='S26B-OT02'.
+    This has to be fixed to 'N/A'.
+
+    Parameters
+    ----------
+    pfsConfig : `pfs.datamodel.PfsConfig`
+        The PfsConfig object to fix. The object is modified in place.
+    """
+    targetVisits = {
+        150514, 150516, 150520, 150521, 150524, 150525, 150527, 150528, 150530,
+        150531, 150533, 150534, 150536, 150537, 150540, 150541, 150543, 150544,
+        150546, 150547, 150549, 150550, 150779, 150780, 150781, 150782, 150784,
+        150785, 
+    }
+    if pfsConfig.visit in targetVisits:
+        select = (pfsConfig.targetType == TargetType.FLUXSTD)
+        pfsConfig.proposalId[select] = 'N/A'
+
+
+def fixRun31(pfsConfig: PfsConfig) -> None:
+    """Fix pfsConfig for run 30.
+
+    Problem 1:
+    FLUXSTDs in the SSP-GA visits have proposalId='S26B-OT02'.
+    This has to be fixed to 'N/A'.
+
+    Problem 2:
+    The following SSP CO visits have SCIENCE targets with old proposalId (S25B-OT02):
+        155994 155995 155998 155999
+
+    Parameters
+    ----------
+    pfsConfig : `pfs.datamodel.PfsConfig`
+        The PfsConfig object to fix. The object is modified in place.
+    """
+    targetVisits1 = {
+        153346, 153347, 153349, 153350, 153352, 153353, 153465, 153466, 153468,
+        153469, 153471, 153472, 153474, 153475, 153569, 153570, 153572, 153573,
+        153575, 153576, 153578, 153579, 153581, 153582, 153595, 153596, 153598,
+        153599, 153601, 153602, 153709, 153710, 153712, 153713, 153716, 153717,
+        153719, 153720, 153722, 153723, 153725, 153726, 153728, 153729, 153731,
+        153732, 153734, 153735, 153737, 153738, 153740, 153741, 153743, 153744,
+        153746, 153747, 153847, 153848, 153850, 153851, 153853, 153854, 153857,
+        153858, 153860, 153861, 153863, 153864, 153866, 153867, 153869, 153870,
+        153872, 153873, 153877, 153878, 153880, 153881, 153889, 153890, 153892,
+        153893, 153895, 153896, 153898, 153899, 154464, 154465, 154467, 154468,
+        154470, 154471, 154473, 154474, 154476, 154477, 154479, 154480, 154482,
+        154483, 154485, 154486, 156421, 156422, 156423, 156424, 156425, 156426,
+        156427, 156428, 156429,
+    }
+    targetVisits2 = {
+        155994, 155995, 155998, 155999,
+    }
+    if pfsConfig.visit in targetVisits1:
+        select = (pfsConfig.targetType == TargetType.FLUXSTD)
+        pfsConfig.proposalId[select] = 'N/A'
+    if pfsConfig.visit in targetVisits2:
+        select = (pfsConfig.targetType == TargetType.SCIENCE)
+        pfsConfig.proposalId[select] = 'S26B-OT02'
 
 
 def fixBrokenCobras(pfsConfig: PfsConfig) -> None:
