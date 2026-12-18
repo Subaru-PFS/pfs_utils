@@ -43,7 +43,8 @@ def fixRun28(pfsConfig: PfsConfig) -> None:
 
     Problem 1:
     FLUXSTDs duplicated with the observatory filler targets have proposalId='S25A-000QF'.
-    This has to be fixed to 'N/A'.
+    This has to be fixed to 'N/A'. catId should be left unchanged to keep consistency with objId:
+    objId of FLUXSTD is from Gaia, while that of S25A-000QF is from PS1.
 
     Problem 2:
     SSP GA visits have FLUXSTDs with proposalId='S26A-OT02'.
