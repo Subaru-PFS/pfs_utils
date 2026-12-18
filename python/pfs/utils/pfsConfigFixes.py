@@ -41,15 +41,19 @@ def fixPfsConfig(pfsConfig: PfsConfig) -> None:
 def fixRun28(pfsConfig: PfsConfig) -> None:
     """Fix pfsConfig for run 28.
 
+    Problem 1:
     FLUXSTDs duplicated with the observatory filler targets have proposalId='S25A-000QF'.
     This has to be fixed to 'N/A'.
+
+    Problem 2:
+    SSP GA visits have FLUXSTDs with proposalId='S26A-OT02'.
 
     Parameters
     ----------
     pfsConfig : `pfs.datamodel.PfsConfig`
         The PfsConfig object to fix. The object is modified in place.
     """
-    targetVisits = {
+    targetVisits1 = {
         142103, 142104, 142106, 142107, 142109, 142110, 142112, 142113, 142115,
         142116, 142118, 142119, 142124, 142125, 142103, 142104, 142106, 142107,
         142109, 142110, 142112, 142113, 142115, 142116, 142118, 142119, 142124,
@@ -83,10 +87,23 @@ def fixRun28(pfsConfig: PfsConfig) -> None:
         144237, 144238, 144240, 144241, 144243, 144244, 144246, 144247, 144249,
         144250,
     }
-    if pfsConfig.visit in targetVisits:
+    targetVisits2 = {
+        143607, 143608, 143610, 143611, 143613, 143614, 143616, 143617, 143619,
+        143620, 143622, 143623, 143625, 143626, 143629, 143630, 143632, 143633,
+        143635, 143636, 143638, 143639, 143641, 143642, 143930, 143931, 143933,
+        143934, 143936, 143937, 143939, 143940, 143942, 143943, 143945, 143946,
+        144073, 144074, 144076, 144077, 144079, 144080, 144082, 144083, 144085,
+        144086, 144088, 144089, 144091, 144092, 144210, 144211, 144213, 144214,
+        144216, 144217, 144219, 144220, 144222, 144223, 144225, 144226, 144228,
+        144229,
+    }
+    if pfsConfig.visit in targetVisits1:
         select = (pfsConfig.targetType == TargetType.FLUXSTD) & (pfsConfig.proposalId == 'S25A-000QF')
         pfsConfig.proposalId[select] = 'N/A'
         pfsConfig.catId[select] = 3012  # FLUXSTD catalog
+    if pfsConfig.visit in targetVisits2:
+        select = (pfsConfig.targetType == TargetType.FLUXSTD)
+        pfsConfig.proposalId[select] = 'N/A'
 
 
 def fixRun29(pfsConfig: PfsConfig) -> None:
