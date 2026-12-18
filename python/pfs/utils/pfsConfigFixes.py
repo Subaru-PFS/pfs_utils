@@ -23,6 +23,8 @@ def fixPfsConfig(pfsConfig: PfsConfig) -> None:
         fixRun28(pfsConfig)
     elif pfsConfig.visit in range(144587, 147650):
         fixRun29(pfsConfig)
+    elif pfsConfig.visit in range(150514, 150786):
+        fixRun30(pfsConfig)
     elif pfsConfig.visit in range(155994, 156000):
         fixRun31(pfsConfig)
     elif pfsConfig.visit in {
@@ -113,6 +115,28 @@ def fixRun29(pfsConfig: PfsConfig) -> None:
     select = np.isin(pfsConfig.fiberId, fiberId)
     pfsConfig.fiberStatus[select] = FiberStatus.BLOCKED
     if pfsConfig.visit in {145937, 145938, 146081, 146082, 146084, 146085}:
+        select = (pfsConfig.targetType == TargetType.FLUXSTD)
+        pfsConfig.proposalId[select] = 'N/A'
+
+
+def fixRun30(pfsConfig: PfsConfig) -> None:
+    """Fix pfsConfig for run 30.
+
+    FLUXSTDs in the SSP-GA visits have proposalId='S26B-OT02'.
+    This has to be fixed to 'N/A'.
+
+    Parameters
+    ----------
+    pfsConfig : `pfs.datamodel.PfsConfig`
+        The PfsConfig object to fix. The object is modified in place.
+    """
+    targetVisits = {
+        150514, 150516, 150520, 150521, 150524, 150525, 150527, 150528, 150530,
+        150531, 150533, 150534, 150536, 150537, 150540, 150541, 150543, 150544,
+        150546, 150547, 150549, 150550, 150779, 150780, 150781, 150782, 150784,
+        150785, 
+    }
+    if pfsConfig.visit in targetVisits:
         select = (pfsConfig.targetType == TargetType.FLUXSTD)
         pfsConfig.proposalId[select] = 'N/A'
 
