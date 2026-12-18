@@ -25,7 +25,7 @@ def fixPfsConfig(pfsConfig: PfsConfig) -> None:
         fixRun29(pfsConfig)
     elif pfsConfig.visit in range(150514, 150786):
         fixRun30(pfsConfig)
-    elif pfsConfig.visit in range(155994, 156000):
+    elif pfsConfig.visit in range(153346, 156430):
         fixRun31(pfsConfig)
     elif pfsConfig.visit in {
         148840, 148841, 148842, 148843, 148844, 148845, 148846, 148847,
@@ -144,6 +144,11 @@ def fixRun30(pfsConfig: PfsConfig) -> None:
 def fixRun31(pfsConfig: PfsConfig) -> None:
     """Fix pfsConfig for run 30.
 
+    Problem 1:
+    FLUXSTDs in the SSP-GA visits have proposalId='S26B-OT02'.
+    This has to be fixed to 'N/A'.
+
+    Problem 2:
     The following SSP CO visits have SCIENCE targets with old proposalId (S25B-OT02):
         155994 155995 155998 155999
 
@@ -152,7 +157,28 @@ def fixRun31(pfsConfig: PfsConfig) -> None:
     pfsConfig : `pfs.datamodel.PfsConfig`
         The PfsConfig object to fix. The object is modified in place.
     """
-    if pfsConfig.visit in {155994, 155995, 155998, 155999}:
+    targetVisits1 = {
+        153346, 153347, 153349, 153350, 153352, 153353, 153465, 153466, 153468,
+        153469, 153471, 153472, 153474, 153475, 153569, 153570, 153572, 153573,
+        153575, 153576, 153578, 153579, 153581, 153582, 153595, 153596, 153598,
+        153599, 153601, 153602, 153709, 153710, 153712, 153713, 153716, 153717,
+        153719, 153720, 153722, 153723, 153725, 153726, 153728, 153729, 153731,
+        153732, 153734, 153735, 153737, 153738, 153740, 153741, 153743, 153744,
+        153746, 153747, 153847, 153848, 153850, 153851, 153853, 153854, 153857,
+        153858, 153860, 153861, 153863, 153864, 153866, 153867, 153869, 153870,
+        153872, 153873, 153877, 153878, 153880, 153881, 153889, 153890, 153892,
+        153893, 153895, 153896, 153898, 153899, 154464, 154465, 154467, 154468,
+        154470, 154471, 154473, 154474, 154476, 154477, 154479, 154480, 154482,
+        154483, 154485, 154486, 156421, 156422, 156423, 156424, 156425, 156426,
+        156427, 156428, 156429,
+    }
+    targetVisits2 = {
+        155994, 155995, 155998, 155999,
+    }
+    if pfsConfig.visit in targetVisits1:
+        select = (pfsConfig.targetType == TargetType.FLUXSTD)
+        pfsConfig.proposalId[select] = 'N/A'
+    if pfsConfig.visit in targetVisits2:
         select = (pfsConfig.targetType == TargetType.SCIENCE)
         pfsConfig.proposalId[select] = 'S26B-OT02'
 
