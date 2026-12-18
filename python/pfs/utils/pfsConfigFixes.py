@@ -100,7 +100,6 @@ def fixRun28(pfsConfig: PfsConfig) -> None:
     if pfsConfig.visit in targetVisits1:
         select = (pfsConfig.targetType == TargetType.FLUXSTD) & (pfsConfig.proposalId == 'S25A-000QF')
         pfsConfig.proposalId[select] = 'N/A'
-        pfsConfig.catId[select] = 3012  # FLUXSTD catalog
     if pfsConfig.visit in targetVisits2:
         select = (pfsConfig.targetType == TargetType.FLUXSTD)
         pfsConfig.proposalId[select] = 'N/A'
